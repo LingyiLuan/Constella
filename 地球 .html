@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constella - 隐形连接</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Core Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Controls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Post Processing Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400&display=swap');
+        
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background-color: #050508; 
+            font-family: 'Rajdhani', 'Noto Sans SC', sans-serif;
+            cursor: default;
+        }
+
+        button, a, input { cursor: pointer; }
+        
+        .sci-text {
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Minimalist Button */
+        .nav-btn {
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover {
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+        }
+        .nav-btn.primary {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .nav-btn.primary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Slogan Style */
+        .whisper-text {
+            color: rgba(255, 255, 255, 0.5);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* AI Search Box */
+        .ai-search-container {
+            position: relative;
+            width: 380px;
+            max-width: 80vw;
+            transition: all 0.3s ease;
+        }
+        
+        .ai-search-box {
+            width: 100%;
+            background: rgba(20, 20, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 13px;
+            font-weight: 300;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .ai-search-box:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.1);
+        }
+
+        .ai-search-box:focus {
+            border-color: rgba(255, 255, 255, 0.9);
+            background: rgba(30, 30, 40, 0.9);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            text-align: left;
+        }
+
+        .ai-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 8px;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        /* Login Tooltip */
+        #login-tooltip {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(255, 255, 255, 0.95);
+            color: #050508;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        #login-tooltip.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #login-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            margin-left: -4px;
+            border-width: 4px;
+            border-style: solid;
+            border-color: rgba(255, 255, 255, 0.95) transparent transparent transparent;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #050508;
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease-out;
+        }
+
+        /* Lang Button Style */
+        .lang-switch {
+            font-family: 'Rajdhani', sans-serif;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.5);
+            transition: color 0.3s;
+        }
+        .lang-switch:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="text-center">
+            <h1 class="text-4xl text-white tracking-[0.6em] font-light mb-4">CONSTELLA</h1>
+            <p id="loader-text" class="text-gray-400 text-xs tracking-[0.3em] uppercase">Connecting Neural Mesh...</p>
+        </div>
+    </div>
+
+    <!-- Main UI Layout -->
+    <div class="absolute top-0 left-0 w-full h-full pointer-events-none z-10 flex flex-col justify-between p-8 md:p-12">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-start">
+            <!-- Left: Logo -->
+            <div class="pointer-events-auto">
+                <h1 class="text-2xl font-bold tracking-[0.25em] sci-text">CONSTELLA</h1>
+                <div class="h-px w-8 bg-white/20 my-2"></div>
+            </div>
+            
+            <!-- Right: Auth & Lang -->
+            <div class="pointer-events-auto flex space-x-6 items-center">
+                <!-- Added: Node Counter UI -->
+                <div class="glass-panel px-4 py-2 rounded-sm flex items-center space-x-3 hidden md:flex">
+                    <div class="w-1.5 h-1.5 rounded-full bg-white pulse-anim"></div>
+                    <span class="text-[10px] text-white/80 font-mono tracking-widest">
+                        <span id="node-count">0</span> <span id="ui-nodes-label">NODES ACTIVE</span>
+                    </span>
+                </div>
+
+                <!-- Lang Toggle -->
+                <button id="lang-btn" class="nav-btn text-[10px] tracking-[0.2em] uppercase font-bold text-white/50 hover:text-white">EN / 中</button>
+                
+                <button id="ui-login" class="nav-btn text-[10px] tracking-[0.2em] uppercase font-bold">Log In</button>
+                <button id="ui-signup" class="nav-btn primary px-5 py-2 rounded-sm text-[10px] tracking-[0.2em] uppercase font-bold">Sign Up</button>
+            </div>
+        </div>
+
+        <!-- Notification Area (Hidden by default) -->
+        <div id="notification-area" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center transition-opacity duration-700 opacity-0 pointer-events-none">
+            <div class="bg-black/40 backdrop-blur-md px-10 py-5 rounded-sm border-t border-white/20 shadow-2xl">
+                <p id="notification-text" class="text-white text-sm tracking-[0.3em] font-light uppercase"></p>
+            </div>
+        </div>
+
+        <!-- Footer Row -->
+        <div class="flex justify-between items-end w-full relative">
+            
+            <!-- Left: Slogan -->
+            <div class="pointer-events-none hidden md:block w-48">
+                <p id="ui-slogan" class="whisper-text">
+                    In the silence of data,<br>
+                    we hear each other breathe.
+                </p>
+            </div>
+
+            <!-- Center: AI Search -->
+            <div class="pointer-events-auto absolute left-1/2 transform -translate-x-1/2 bottom-0">
+                <div id="login-tooltip">Please log in to activate your signal.</div>
+                
+                <div class="ai-search-container">
+                    <input type="text" id="ai-search" class="ai-search-box" placeholder="Initializing..." readonly>
+                    <div id="ui-ai-label" class="ai-label">Powered by AI Model 3.0</div>
+                </div>
+            </div>
+
+            <!-- Right: Resonance Button -->
+            <div class="pointer-events-auto">
+                <button id="signal-btn" class="group relative px-8 py-3 bg-transparent border border-white/20 rounded-sm overflow-hidden transition-all duration-500 hover:border-white/60">
+                    <span id="ui-signal-text" class="relative z-10 text-white tracking-[0.2em] text-[10px] font-bold group-hover:text-black transition-colors uppercase">Send Signal</span>
+                    <div class="absolute inset-0 w-full h-full bg-white transform -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container" class="absolute top-0 left-0 w-full h-full z-0 cursor-move"></div>
+
+<script>
+    // --- Config ---
+    const CONFIG = {
+        particleCount: 1500, 
+        nodeCount: 450,      
+        earthRadius: 10,
+        connectionDistance: 2.8,
+        colors: {
+            bg: 0x050508, 
+            earthCore: 0x000000, 
+            earthContinents: 0xffffff, // White Lines
+            nodeBase: 0xaaaaaa, 
+            nodeActive: 0xffffff, 
+            lineColor: 0xffffff, 
+            atmosphere: 0xffffff 
+        }
+    };
+
+    // --- Localization ---
+    const I18N = {
+        en: {
+            login: "Log In",
+            signup: "Sign Up",
+            slogan: "In the silence of data,<br>we hear each other breathe.",
+            aiLabel: "Powered by AI Model 3.0",
+            signalBtn: "Send Signal",
+            tooltip: "Please log in to activate your signal.",
+            signalSent: "SIGNAL TRANSMITTED · RESONANCE ACHIEVED",
+            loader: "Connecting Neural Mesh...",
+            prompts: [
+                "Analyzing global neural patterns...",
+                "Connecting to 450 silent nodes...",
+                "Searching for resonance frequencies...",
+                "Where are the developers in Tokyo?",
+                "Show me the quietest signals..."
+            ],
+            roles: ["Frontend Dev", "AI Researcher", "Backend Eng", "Data Scientist", "UX Designer"],
+            cities: ["Shanghai", "San Francisco", "London", "Bangalore", "Lagos", "Berlin"]
+        },
+        zh: {
+            login: "登录",
+            signup: "注册",
+            slogan: "在数据的静默中<br>听见彼此的呼吸",
+            aiLabel: "由 AI 模型 3.0 驱动",
+            signalBtn: "发送共振",
+            tooltip: "请登录以激活您的信号",
+            signalSent: "信号已发送 · 她们感受到了你的共振",
+            loader: "正在建立神经连接...",
+            prompts: [
+                "正在分析全球神经元网络...",
+                "连接到 450 个静默节点...",
+                "搜索共振频率...",
+                "东京的开发者在哪里？",
+                "向我展示最安静的信号..."
+            ],
+            roles: ["前端开发者", "AI 研究员", "后端工程师", "数据科学家", "UX 设计师"],
+            cities: ["上海", "旧金山", "伦敦", "班加罗尔", "拉各斯", "柏林"]
+        }
+    };
+    
+    let currentLang = 'en';
+
+    // --- State ---
+    let scene, camera, renderer, controls, composer;
+    let earthGroup, nodesGroup, starsGroup, atmosphere, linesMesh;
+    let raycaster, mouse;
+    let intersectedNode = null;
+    
+    // AI Search Logic
+    let promptIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    let typeSpeed = 80;
+    let typeTimeout; // To clear timeout on lang switch
+
+    function init() {
+        const container = document.getElementById('canvas-container');
+
+        // 1. Scene
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(CONFIG.colors.bg);
+        scene.fog = new THREE.FogExp2(CONFIG.colors.bg, 0.02);
+
+        // 2. Camera
+        camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 4, 38); 
+
+        // 3. Renderer
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ReinhardToneMapping;
+        container.appendChild(renderer.domElement);
+
+        // 4. Post Processing
+        const renderScene = new THREE.RenderPass(scene, camera);
+        const bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+        bloomPass.threshold = 0.1;
+        bloomPass.strength = 0.6; 
+        bloomPass.radius = 0.5;    
+        
+        composer = new THREE.EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        // 5. Controls
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.03; 
+        controls.enablePan = false;
+        controls.minDistance = 25;
+        controls.maxDistance = 50;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.2; 
+
+        // 6. Lighting
+        const ambientLight = new THREE.AmbientLight(0x444444, 1.5); 
+        scene.add(ambientLight);
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.0);
+        sunLight.position.set(30, 20, 30);
+        scene.add(sunLight);
+        
+        // --- Create Objects ---
+        createStars();
+        createEarth();
+        createNodesAndConnections();
+        
+        // --- Interaction ---
+        raycaster = new THREE.Raycaster();
+        mouse = new THREE.Vector2();
+        
+        window.addEventListener('resize', onWindowResize);
+        document.addEventListener('mousemove', onMouseMove);
+        
+        // UI Events
+        document.getElementById('signal-btn').addEventListener('click', sendSignal);
+        document.getElementById('ai-search').addEventListener('click', onSearchClick);
+        document.getElementById('lang-btn').addEventListener('click', toggleLanguage);
+        
+        // Start Typing Loop
+        typeWriter();
+
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 1500);
+        }, 1000);
+
+        animate();
+    }
+
+    // --- Language & UI Logic ---
+    
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'zh' : 'en';
+        updateUIText();
+        
+        // Reset typing animation for new language
+        clearTimeout(typeTimeout);
+        promptIdx = 0;
+        charIdx = 0;
+        isDeleting = false;
+        typeWriter();
+    }
+
+    function updateUIText() {
+        const t = I18N[currentLang];
+        document.getElementById('ui-login').textContent = t.login;
+        document.getElementById('ui-signup').textContent = t.signup;
+        document.getElementById('ui-slogan').innerHTML = t.slogan;
+        document.getElementById('ui-ai-label').textContent = t.aiLabel;
+        document.getElementById('ui-signal-text').textContent = t.signalBtn;
+        document.getElementById('login-tooltip').textContent = t.tooltip;
+        
+        // Loader might be gone, but good practice
+        const loader = document.getElementById('loader-text');
+        if(loader) loader.textContent = t.loader;
+    }
+
+    function onSearchClick(e) {
+        // Trigger "Not Logged In" Tooltip
+        const box = this;
+        const tooltip = document.getElementById('login-tooltip');
+        
+        // Shake animation
+        box.parentElement.style.transform = "translateX(-5px)";
+        setTimeout(() => box.parentElement.style.transform = "translateX(5px)", 50);
+        setTimeout(() => box.parentElement.style.transform = "translateX(0)", 100);
+
+        tooltip.classList.add('visible');
+        setTimeout(() => tooltip.classList.remove('visible'), 2500);
+    }
+
+    function typeWriter() {
+        const prompts = I18N[currentLang].prompts;
+        const currentText = prompts[promptIdx];
+        const el = document.getElementById('ai-search');
+        
+        if (isDeleting) {
+            el.placeholder = currentText.substring(0, charIdx - 1);
+            charIdx--;
+            typeSpeed = 40;
+        } else {
+            el.placeholder = currentText.substring(0, charIdx + 1);
+            charIdx++;
+            typeSpeed = 80;
+        }
+
+        if (!isDeleting && charIdx === currentText.length) {
+            isDeleting = true;
+            typeSpeed = 2000; // Pause at end
+        } else if (isDeleting && charIdx === 0) {
+            isDeleting = false;
+            promptIdx = (promptIdx + 1) % prompts.length;
+            typeSpeed = 500;
+        }
+
+        typeTimeout = setTimeout(typeWriter, typeSpeed);
+    }
+
+    // --- 3D Objects ---
+
+    function createStars() {
+        const geometry = new THREE.BufferGeometry();
+        const vertices = [];
+        for (let i = 0; i < 1500; i++) {
+            vertices.push(
+                THREE.MathUtils.randFloatSpread(600),
+                THREE.MathUtils.randFloatSpread(600),
+                THREE.MathUtils.randFloatSpread(600)
+            );
+        }
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+        const material = new THREE.PointsMaterial({ color: 0x888888, size: 0.5, transparent: true, opacity: 0.5 });
+        starsGroup = new THREE.Points(geometry, material);
+        scene.add(starsGroup);
+    }
+
+    function createEarth() {
+        earthGroup = new THREE.Group();
+        earthGroup.position.y = -12; 
+        earthGroup.rotation.z = 0.2; 
+
+        // 1. Core (Black)
+        const coreGeo = new THREE.SphereGeometry(CONFIG.earthRadius - 0.05, 64, 64);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        earthGroup.add(core);
+
+        // 2. Continental Linear Outline (White on Black)
+        const textureLoader = new THREE.TextureLoader();
+        const earthTexture = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_specular_2048.jpg');
+        
+        const outlineMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                map: { value: earthTexture },
+                color: { value: new THREE.Color(CONFIG.colors.earthContinents) },
+                uTime: { value: 0 },
+                opacity: { value: 0.7 }
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                varying vec3 vNormal;
+                varying vec3 vViewPosition;
+                void main() {
+                    vUv = uv;
+                    vNormal = normalize(normalMatrix * normal);
+                    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                    vViewPosition = -mvPosition.xyz;
+                    gl_Position = projectionMatrix * mvPosition;
+                }
+            `,
+            fragmentShader: `
+                uniform sampler2D map;
+                uniform vec3 color;
+                uniform float uTime;
+                uniform float opacity;
+                varying vec2 vUv;
+                varying vec3 vNormal;
+                varying vec3 vViewPosition;
+
+                void main() {
+                    vec2 offset = vec2(0.0006, 0.0006); 
+                    
+                    float center = texture2D(map, vUv).r;
+                    float top = texture2D(map, vUv + vec2(0.0, offset.y)).r;
+                    float right = texture2D(map, vUv + vec2(offset.x, 0.0)).r;
+                    
+                    float diff = abs(center - top) + abs(center - right);
+                    float edge = smoothstep(0.02, 0.15, diff);
+
+                    // Scanline wave (White highlight)
+                    float scan = smoothstep(0.4, 0.6, sin(vUv.y * 12.0 - uTime * 0.4));
+                    float scanBrightness = 1.0 + scan * 0.5;
+
+                    vec3 normal = normalize(vNormal);
+                    vec3 viewDir = normalize(vViewPosition);
+                    float fresnel = pow(1.0 - dot(normal, viewDir), 3.0);
+
+                    float finalAlpha = (edge + center * 0.05) * opacity * scanBrightness;
+                    finalAlpha += fresnel * 0.1; 
+
+                    if (finalAlpha < 0.01) discard;
+
+                    vec3 finalColor = color;
+                    finalColor += vec3(1.0) * scan * edge; 
+                    finalColor += vec3(0.5) * fresnel; 
+
+                    gl_FragColor = vec4(finalColor, finalAlpha);
+                }
+            `,
+            transparent: true,
+            side: THREE.FrontSide,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const continentGeo = new THREE.SphereGeometry(CONFIG.earthRadius - 0.02, 128, 128);
+        const continentMesh = new THREE.Mesh(continentGeo, outlineMaterial);
+        continentMesh.name = "earthContinents"; 
+        earthGroup.add(continentMesh);
+
+        // 3. Atmosphere (White Glow)
+        const atmosGeo = new THREE.SphereGeometry(CONFIG.earthRadius + 2.0, 64, 64);
+        const atmosMat = new THREE.ShaderMaterial({
+            uniforms: {
+                viewVector: { value: camera.position },
+                color: { value: new THREE.Color(CONFIG.colors.atmosphere) }
+            },
+            vertexShader: `
+                uniform vec3 viewVector;
+                varying float intensity;
+                void main() {
+                    vec3 vNormal = normalize(normalMatrix * normal);
+                    vec3 vNormel = normalize(normalMatrix * viewVector);
+                    intensity = pow(0.6 - dot(vNormal, vNormel), 5.0); 
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform vec3 color;
+                varying float intensity;
+                void main() {
+                    gl_FragColor = vec4(color, intensity * 0.4);
+                }
+            `,
+            side: THREE.BackSide, 
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            depthWrite: false
+        });
+        
+        atmosphere = new THREE.Mesh(atmosGeo, atmosMat);
+        earthGroup.add(atmosphere);
+
+        scene.add(earthGroup);
+    }
+
+    function createNodesAndConnections() {
+        nodesGroup = new THREE.Group();
+        const positions = [];
+        
+        const map = createGlowTexture(128, 255, 255, 255); 
+        const material = new THREE.SpriteMaterial({ 
+            map: map, 
+            color: CONFIG.colors.nodeBase,
+            transparent: true,
+            opacity: 1.0, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false 
+        });
+
+        // Resolve indices
+        const roleCount = I18N.en.roles.length;
+        const cityCount = I18N.en.cities.length;
+
+        for (let i = 0; i < CONFIG.nodeCount; i++) {
+            const phi = Math.acos(-1 + (2 * i) / CONFIG.nodeCount);
+            const theta = Math.sqrt(CONFIG.nodeCount * Math.PI) * phi;
+            const r = CONFIG.earthRadius + 0.1;
+            
+            const jitterPhi = phi + (Math.random() - 0.5) * 0.8;
+            const jitterTheta = theta + (Math.random() - 0.5) * 0.8;
+
+            const x = r * Math.sin(jitterPhi) * Math.cos(jitterTheta);
+            const y = r * Math.sin(jitterPhi) * Math.sin(jitterTheta);
+            const z = r * Math.cos(jitterPhi);
+
+            const vec = new THREE.Vector3(x, y, z);
+            positions.push(vec);
+
+            const sprite = new THREE.Sprite(material.clone());
+            sprite.position.copy(vec);
+            const scale = 0.28 + Math.random() * 0.25; 
+            sprite.scale.set(scale, scale, 1);
+            
+            sprite.userData = {
+                id: i,
+                baseScale: scale,
+                phase: Math.random() * Math.PI * 2,
+                roleIdx: Math.floor(Math.random() * roleCount),
+                cityIdx: Math.floor(Math.random() * cityCount)
+            };
+
+            nodesGroup.add(sprite);
+        }
+
+        const lineGeo = new THREE.BufferGeometry();
+        const linePos = [];
+
+        for (let i = 0; i < positions.length; i++) {
+            for (let j = i + 1; j < positions.length; j++) {
+                const dist = positions[i].distanceTo(positions[j]);
+                if (dist < CONFIG.connectionDistance) {
+                    linePos.push(positions[i].x, positions[i].y, positions[i].z);
+                    linePos.push(positions[j].x, positions[j].y, positions[j].z);
+                }
+            }
+        }
+
+        lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+            color: CONFIG.colors.lineColor,
+            transparent: true,
+            opacity: 0.35, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        
+        linesMesh = new THREE.LineSegments(lineGeo, lineMat);
+        nodesGroup.add(linesMesh);
+
+        earthGroup.add(nodesGroup);
+    }
+
+    function createGlowTexture(size, r, g, b) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+        
+        gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 1)`); 
+        gradient.addColorStop(0.4, `rgba(${r}, ${g}, ${b}, 0.5)`);
+        gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`); 
+        
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    function onMouseMove(event) {
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    }
+
+    function checkIntersection() {
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObjects(nodesGroup.children);
+
+        if (intersects.length > 0 && intersects[0].object.isSprite) {
+            if (intersectedNode != intersects[0].object) {
+                if (intersectedNode) {
+                    intersectedNode.material.color.setHex(CONFIG.colors.nodeBase);
+                    intersectedNode.scale.setScalar(intersectedNode.userData.baseScale);
+                }
+                intersectedNode = intersects[0].object;
+                intersectedNode.material.color.setHex(CONFIG.colors.nodeActive);
+                intersectedNode.scale.setScalar(intersectedNode.userData.baseScale * 2.0); 
+                
+                const t = I18N[currentLang];
+                const role = t.roles[intersectedNode.userData.roleIdx];
+                const city = t.cities[intersectedNode.userData.cityIdx];
+                
+                showNotification(`${role} // ${city}`);
+            }
+        } else {
+            if (intersectedNode) {
+                intersectedNode.material.color.setHex(CONFIG.colors.nodeBase);
+                intersectedNode.scale.setScalar(intersectedNode.userData.baseScale);
+                intersectedNode = null;
+                hideNotification();
+            }
+        }
+    }
+
+    function showNotification(text) {
+        const el = document.getElementById('notification-area');
+        const txt = document.getElementById('notification-text');
+        txt.textContent = text;
+        el.style.opacity = '1';
+    }
+
+    function hideNotification() {
+        const el = document.getElementById('notification-area');
+        el.style.opacity = '0';
+    }
+
+    function sendSignal() {
+        const originalStrength = 0.6;
+        composer.passes[1].strength = 1.8; 
+
+        if(linesMesh) {
+            linesMesh.material.opacity = 0.8;
+            linesMesh.material.color.setHex(0xffffff);
+        }
+
+        showNotification(I18N[currentLang].signalSent);
+
+        let t = 0;
+        const fadeInterval = setInterval(() => {
+            t += 0.04;
+            composer.passes[1].strength = THREE.MathUtils.lerp(1.8, originalStrength, t);
+            if(linesMesh) linesMesh.material.opacity = Math.max(0.35, 0.8 - t);
+            if(t >= 1) {
+                if(linesMesh) linesMesh.material.color.setHex(CONFIG.colors.lineColor);
+                clearInterval(fadeInterval);
+            }
+        }, 50);
+
+        setTimeout(() => hideNotification(), 3000);
+    }
+
+    function animateCount(current, target, duration) {
+        const start = performance.now();
+        const el = document.getElementById('node-count');
+        function update(time) {
+            let elapsed = time - start;
+            let progress = Math.min(elapsed / duration, 1);
+            progress = 1 - Math.pow(1 - progress, 4);
+            let val = Math.floor(current + (target - current) * progress);
+            el.innerText = val;
+            if (progress < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+    }
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        composer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const time = Date.now() * 0.001;
+
+        controls.update();
+
+        const continents = earthGroup.getObjectByName("earthContinents");
+        if(continents) continents.material.uniforms.uTime.value = time;
+
+        starsGroup.rotation.y = time * 0.003;
+
+        nodesGroup.children.forEach(child => {
+            if (child.isSprite) { 
+                const pulse = Math.sin(time * 2.0 + child.userData.phase); 
+                const twinkle = pulse > 0.8 ? 1.3 : 1.0;
+                child.scale.setScalar(child.userData.baseScale * twinkle);
+                child.material.opacity = 0.6 + pulse * 0.4;
+            }
+        });
+
+        checkIntersection();
+        composer.render();
+    }
+
+    init();
+
+</script>
+</body>
+</html>

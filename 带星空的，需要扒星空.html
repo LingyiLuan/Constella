@@ -1,0 +1,282 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Menlo; -webkit-text-stroke: #000000; min-height: 14.0px}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Menlo; -webkit-text-stroke: #000000}
+    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Menlo; color: #900112; -webkit-text-stroke: #900112}
+    p.p4 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Menlo; color: #0e6e6d; -webkit-text-stroke: #0e6e6d}
+    p.p5 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Menlo; color: #0f7001; -webkit-text-stroke: #0f7001}
+    p.p6 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Menlo; color: #0000ff; -webkit-text-stroke: #0000ff}
+    span.s1 {font-kerning: none}
+    span.s2 {font-kerning: none; color: #0000ff; background-color: #fffffe; -webkit-text-stroke: 0px #0000ff}
+    span.s3 {font-kerning: none; background-color: #fffffe}
+    span.s4 {font-kerning: none; color: #0e6e6d; background-color: #fffffe; -webkit-text-stroke: 0px #0e6e6d}
+    span.s5 {font-kerning: none; color: #900112; background-color: #fffffe; -webkit-text-stroke: 0px #900112}
+    span.s6 {font-kerning: none; color: #000000; background-color: #fffffe; -webkit-text-stroke: 0px #000000}
+    span.s7 {font-kerning: none; color: #137646; background-color: #fffffe; -webkit-text-stroke: 0px #137646}
+    span.s8 {font-kerning: none; color: #0f7001; background-color: #fffffe; -webkit-text-stroke: 0px #0f7001}
+    span.s9 {font-kerning: none; color: #bf1c25; background-color: #fffffe; -webkit-text-stroke: 0px #bf1c25}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s2">import</span><span class="s3"> </span><span class="s4">React</span><span class="s3">, { useState, useEffect, useRef, useMemo } </span><span class="s2">from</span><span class="s3"> </span><span class="s5">'react'</span><span class="s3">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">Globe</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'react-globe.gl'</span><span class="s6">;</span></p>
+<p class="p4"><span class="s2">import</span><span class="s6"> { </span><span class="s3">MOCK_USERS</span><span class="s6">, </span><span class="s3">MOCK_BEACONS</span><span class="s6">, </span><span class="s3">COLORS</span><span class="s6">, </span><span class="s3">BEACON_COLORS</span><span class="s6"> } </span><span class="s2">from</span><span class="s6"> </span><span class="s5">'./constants'</span><span class="s6">;</span></p>
+<p class="p4"><span class="s2">import</span><span class="s6"> { </span><span class="s3">UserNode</span><span class="s6">, </span><span class="s3">Beacon</span><span class="s6">, </span><span class="s3">TechStack</span><span class="s6">, </span><span class="s3">SignalStatus</span><span class="s6">, </span><span class="s3">BeaconCategory</span><span class="s6"> } </span><span class="s2">from</span><span class="s6"> </span><span class="s5">'./types'</span><span class="s6">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">Onboarding</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'./components/Onboarding'</span><span class="s6">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">SearchBox</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'./components/SearchBox'</span><span class="s6">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">ArtifactCard</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'./components/ArtifactCard'</span><span class="s6">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">GlassPanel</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'./components/GlassPanel'</span><span class="s6">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">BeaconEmitter</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'./components/BeaconEmitter'</span><span class="s6">;</span></p>
+<p class="p3"><span class="s2">import</span><span class="s6"> </span><span class="s4">BeaconDetail</span><span class="s6"> </span><span class="s2">from</span><span class="s6"> </span><span class="s3">'./components/BeaconDetail'</span><span class="s6">;</span></p>
+<p class="p2"><span class="s2">import</span><span class="s3"> { getExplorationAdvice, filterUsersWithAI } </span><span class="s2">from</span><span class="s3"> </span><span class="s5">'./services/geminiService'</span><span class="s3">;</span></p>
+<p class="p4"><span class="s2">import</span><span class="s6"> { </span><span class="s3">MapPin</span><span class="s6">, </span><span class="s3">Signal</span><span class="s6">, </span><span class="s3">Activity</span><span class="s6">, </span><span class="s3">Users</span><span class="s6">, </span><span class="s3">Radio</span><span class="s6">, </span><span class="s3">MessageSquare</span><span class="s6">, </span><span class="s3">Sparkles</span><span class="s6">, </span><span class="s3">Plus</span><span class="s6"> } </span><span class="s2">from</span><span class="s6"> </span><span class="s5">'lucide-react'</span><span class="s6">;</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s2">const</span><span class="s3"> </span><span class="s4">App</span><span class="s3">: </span><span class="s4">React</span><span class="s3">.</span><span class="s4">FC</span><span class="s3"> = () =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [currentUser, setCurrentUser] = useState&lt;</span><span class="s4">Partial</span><span class="s3">&lt;</span><span class="s4">UserNode</span><span class="s3">&gt; | </span><span class="s2">null</span><span class="s3">&gt;(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [users, setUsers] = useState&lt;</span><span class="s4">UserNode</span><span class="s3">[]&gt;(</span><span class="s4">MOCK_USERS</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [beacons, setBeacons] = useState&lt;</span><span class="s4">Beacon</span><span class="s3">[]&gt;(</span><span class="s4">MOCK_BEACONS</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [selectedUser, setSelectedUser] = useState&lt;</span><span class="s4">UserNode</span><span class="s3"> | </span><span class="s2">null</span><span class="s3">&gt;(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [selectedBeacon, setSelectedBeacon] = useState&lt;</span><span class="s4">Beacon</span><span class="s3"> | </span><span class="s2">null</span><span class="s3">&gt;(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [filteredUserIds, setFilteredUserIds] = useState&lt;</span><span class="s2">string</span><span class="s3">[] | </span><span class="s2">null</span><span class="s3">&gt;(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [filteredBeaconIds, setFilteredBeaconIds] = useState&lt;</span><span class="s2">string</span><span class="s3">[] | </span><span class="s2">null</span><span class="s3">&gt;(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [aiAdvice, setAiAdvice] = useState&lt;</span><span class="s2">string</span><span class="s3"> | </span><span class="s2">null</span><span class="s3">&gt;(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [isSearching, setIsSearching] = useState(</span><span class="s2">false</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> [isEmitting, setIsEmitting] = useState(</span><span class="s2">false</span><span class="s3">);</span></p>
+<p class="p1"><span class="s3"><span class="Apple-converted-space">  </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> globeRef = useRef&lt;</span><span class="s2">any</span><span class="s3">&gt;();</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">if</span><span class="s3"> (globeRef.current) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>globeRef.current.controls().autoRotate = </span><span class="s2">true</span><span class="s3">;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>globeRef.current.controls().autoRotateSpeed = </span><span class="s7">0.5</span><span class="s3">;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>}, []);</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> handleOnboarding = (data: </span><span class="s4">Partial</span><span class="s3">&lt;</span><span class="s4">UserNode</span><span class="s3">&gt;) =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> newUser: </span><span class="s4">UserNode</span><span class="s3"> = {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>...data </span><span class="s2">as</span><span class="s3"> </span><span class="s4">UserNode</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>id: </span><span class="s5">'me'</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>lat: </span><span class="s7">1.3521</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>lng: </span><span class="s7">103.8198</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>experiences: [],</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>};</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setCurrentUser(newUser);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setUsers(prev =&gt; [...prev, newUser]);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setTimeout(() =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>globeRef.current.pointOfView({ lat: </span><span class="s7">1.35</span><span class="s3">, lng: </span><span class="s7">103.8</span><span class="s3">, altitude: </span><span class="s7">1.5</span><span class="s3"> }, </span><span class="s7">2000</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>}, </span><span class="s7">100</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>};</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> handleSearch = </span><span class="s2">async</span><span class="s3"> (query: </span><span class="s2">string</span><span class="s3">) =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setIsSearching(</span><span class="s2">true</span><span class="s3">);</span></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">    </span></span><span class="s3">// AI Filter for both users and beacons</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> matchedUsers = </span><span class="s2">await</span><span class="s3"> filterUsersWithAI(query, users);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setFilteredUserIds(matchedUsers.map(u =&gt; u.id));</span></p>
+<p class="p1"><span class="s3"><span class="Apple-converted-space">    </span></span></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">    </span></span><span class="s3">// Simple filter for beacons for now, could be AI-driven later</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> qLower = query.toLowerCase();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> matchedBeacons = beacons.filter(b =&gt;<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>b.title.toLowerCase().includes(qLower) ||<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>b.description.toLowerCase().includes(qLower) ||</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>b.keywords.some(k =&gt; k.toLowerCase().includes(qLower))</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setFilteredBeaconIds(matchedBeacons.map(b =&gt; b.id));</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> advice = </span><span class="s2">await</span><span class="s3"> getExplorationAdvice(query, currentUser || </span><span class="s2">undefined</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setAiAdvice(advice);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setIsSearching(</span><span class="s2">false</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>};</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> handleEmit = (beaconData: </span><span class="s4">Omit</span><span class="s3">&lt;</span><span class="s4">Beacon</span><span class="s3">, </span><span class="s5">'id'</span><span class="s3"> | </span><span class="s5">'userId'</span><span class="s3"> | </span><span class="s5">'lat'</span><span class="s3"> | </span><span class="s5">'lng'</span><span class="s3"> | </span><span class="s5">'timestamp'</span><span class="s3">&gt;) =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">if</span><span class="s3"> (!currentUser) </span><span class="s2">return</span><span class="s3">;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> newBeacon: </span><span class="s4">Beacon</span><span class="s3"> = {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>...beaconData,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>id: </span><span class="s5">`b-</span><span class="s3">${</span><span class="s4">Date</span><span class="s3">.now()}</span><span class="s5">`</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>userId: currentUser.id!,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>lat: currentUser.lat! + (</span><span class="s4">Math</span><span class="s3">.random() - </span><span class="s7">0.5</span><span class="s3">) * </span><span class="s7">2</span><span class="s3">, </span><span class="s8">// Jitter for visibility</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>lng: currentUser.lng! + (</span><span class="s4">Math</span><span class="s3">.random() - </span><span class="s7">0.5</span><span class="s3">) * </span><span class="s7">2</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>timestamp: </span><span class="s4">Date</span><span class="s3">.now()</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>};</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setBeacons([...beacons, newBeacon]);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>setIsEmitting(</span><span class="s2">false</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>};</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span></span><span class="s2">const</span><span class="s3"> pointData = useMemo(() =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> userData = users.map(user =&gt; ({</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>...user,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>dataType: </span><span class="s5">'user'</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>color: </span><span class="s4">COLORS</span><span class="s3">[user.techStack],</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>size: filteredUserIds?.includes(user.id) ? </span><span class="s7">1.5</span><span class="s3"> : (selectedUser?.id === user.id ? </span><span class="s7">1.8</span><span class="s3"> : </span><span class="s7">0.6</span><span class="s3">),</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>}));</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">const</span><span class="s3"> beaconData = beacons.map(beacon =&gt; ({</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>...beacon,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>dataType: </span><span class="s5">'beacon'</span><span class="s3">,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>color: </span><span class="s4">BEACON_COLORS</span><span class="s3">[beacon.category],</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>size: filteredBeaconIds?.includes(beacon.id) ? </span><span class="s7">1.4</span><span class="s3"> : (selectedBeacon?.id === beacon.id ? </span><span class="s7">1.6</span><span class="s3"> : </span><span class="s7">0.8</span><span class="s3">),</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>}));</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span></span><span class="s2">return</span><span class="s3"> [...userData, ...beaconData];</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>}, [users, beacons, selectedUser, selectedBeacon, filteredUserIds, filteredBeaconIds]);</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p6"><span class="s6"><span class="Apple-converted-space">  </span></span><span class="s3">return</span><span class="s6"> (</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">    </span>&lt;div className=</span><span class="s3">"relative w-screen h-screen overflow-hidden bg-black text-slate-200"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>{!currentUser &amp;&amp; &lt;</span><span class="s4">Onboarding</span><span class="s3"> onComplete={handleOnboarding} /&gt;}</span></p>
+<p class="p1"><span class="s3"><span class="Apple-converted-space">      </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>{isEmitting &amp;&amp; &lt;</span><span class="s4">BeaconEmitter</span><span class="s3"> onEmit={handleEmit} onClose={() =&gt; setIsEmitting(</span><span class="s2">false</span><span class="s3">)} /&gt;}</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>&lt;div className=</span><span class="s5">"absolute inset-0 z-0"</span><span class="s3">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;</span><span class="s4">Globe</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>ref={globeRef}</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">          </span>globeImageUrl=</span><span class="s3">"//unpkg.com/three-globe/example/img/earth-night.jpg"</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">          </span>backgroundImageUrl=</span><span class="s3">"//unpkg.com/three-globe/example/img/night-sky.png"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointsData={pointData}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointLat=</span><span class="s5">"lat"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointLng=</span><span class="s5">"lng"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointColor=</span><span class="s5">"color"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointRadius=</span><span class="s5">"size"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointAltitude={</span><span class="s7">0.01</span><span class="s3">}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointLabel={(d: </span><span class="s2">any</span><span class="s3">) =&gt; </span><span class="s5">`</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div class="p-2 glass text-[10px] font-orbitron"&gt;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">              </span>&lt;span class="text-slate-500 uppercase"&gt;</span><span class="s6">${d.dataType}</span><span class="s3">:&lt;/span&gt; </span><span class="s6">${d.username || d.title}</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">          </span>`</span><span class="s6">}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>onPointClick={(d: </span><span class="s2">any</span><span class="s3">) =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span></span><span class="s2">if</span><span class="s3"> (d.dataType === </span><span class="s5">'user'</span><span class="s3">) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>setSelectedUser(d);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>setSelectedBeacon(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>} </span><span class="s2">else</span><span class="s3"> {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>setSelectedBeacon(d);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>setSelectedUser(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>}}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>pointsTransitionDuration={</span><span class="s7">1000</span><span class="s3">}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>/&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">      </span>{</span><span class="s3">/* UI Elements */</span><span class="s6">}</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">      </span>&lt;div className=</span><span class="s3">"absolute top-8 left-8 z-10"</span><span class="s6">&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">        </span>&lt;h1 className=</span><span class="s3">"text-3xl font-orbitron font-bold tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-magenta-400"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span></span><span class="s4">CONSTELLA</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/h1&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">        </span>&lt;p className=</span><span class="s3">"text-[10px] uppercase font-orbitron tracking-widest text-slate-500 mt-1"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span></span><span class="s4">The</span><span class="s3"> </span><span class="s4">Visible</span><span class="s3"> </span><span class="s4">Network</span><span class="s3"> &lt;span className=</span><span class="s5">"text-cyan-500 animate-pulse ml-2"</span><span class="s3">&gt;</span><span class="s9">●</span><span class="s3"> </span><span class="s4">Online</span><span class="s3">&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">      </span>{</span><span class="s3">/* Bottom Search Bar */</span><span class="s6">}</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">      </span>&lt;div className=</span><span class="s3">"absolute bottom-12 left-1/2 -translate-x-1/2 z-20 w-full max-w-xl px-4"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;</span><span class="s4">SearchBox</span><span class="s3"> onSearch={handleSearch} /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">      </span>{</span><span class="s3">/* Emit FAB */</span><span class="s6">}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>{currentUser &amp;&amp; (</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;button<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>onClick={() =&gt; setIsEmitting(</span><span class="s2">true</span><span class="s3">)}</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">          </span>className=</span><span class="s3">"absolute bottom-12 right-12 z-30 group"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">          </span>&lt;div className=</span><span class="s3">"relative flex items-center justify-center"</span><span class="s6">&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s3">"absolute inset-0 bg-cyan-500/20 rounded-full animate-ping group-hover:bg-cyan-500/40"</span><span class="s6"> /&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s3">"relative w-16 h-16 bg-slate-900 border border-cyan-500/50 rounded-full flex items-center justify-center text-cyan-400 transition-transform group-hover:scale-110 shadow-[0_0_30px_rgba(6,182,212,0.3)]"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;</span><span class="s4">Plus</span><span class="s3"> className=</span><span class="s5">"w-8 h-8"</span><span class="s3"> /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s3">"absolute -top-12 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 backdrop-blur px-3 py-1 rounded border border-white/10 text-[9px] font-orbitron text-white whitespace-nowrap"</span><span class="s6">&gt;</span></p>
+<p class="p4"><span class="s6"><span class="Apple-converted-space">              </span></span><span class="s3">EMIT</span><span class="s6"> </span><span class="s3">STARDUST</span><span class="s6"> </span><span class="s3">BEACON</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>)}</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">      </span>{</span><span class="s3">/* AI Advice */</span><span class="s6">}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>{aiAdvice &amp;&amp; !selectedUser &amp;&amp; !selectedBeacon &amp;&amp; (</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">        </span>&lt;div className=</span><span class="s3">"absolute bottom-32 left-1/2 -translate-x-1/2 z-10 w-full max-w-lg"</span><span class="s6">&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">          </span>&lt;</span><span class="s4">GlassPanel</span><span class="s6"> className=</span><span class="s3">"py-3 border-cyan-500/20 text-center animate-in fade-in slide-in-from-bottom-2 duration-1000"</span><span class="s6">&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">            </span>&lt;p className=</span><span class="s3">"text-xs font-orbitron tracking-wide text-cyan-300"</span><span class="s6">&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">              </span>&lt;</span><span class="s4">Radio</span><span class="s6"> className=</span><span class="s3">"inline w-3 h-3 mr-2 animate-pulse"</span><span class="s6"> /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>{aiAdvice}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>&lt;/</span><span class="s4">GlassPanel</span><span class="s3">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>)}</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">      </span>{</span><span class="s3">/* Detail Panels */</span><span class="s6">}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>{selectedUser &amp;&amp; (</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">        </span>&lt;div className=</span><span class="s3">"absolute top-8 right-8 z-40 w-96 animate-in slide-in-from-right-8 duration-500"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>&lt;</span><span class="s4">GlassPanel</span><span class="s3"> className=</span><span class="s5">"border-white/10"</span><span class="s3"> showScanline&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s3">"flex justify-between items-start mb-6"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;div&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">                </span>&lt;h2 className=</span><span class="s3">"text-2xl font-orbitron font-bold text-white tracking-tighter"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                  </span>{selectedUser.username}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/h2&gt;</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">                </span>&lt;div className=</span><span class="s3">"flex items-center gap-2 text-slate-400 text-xs mt-1"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                  </span>&lt;</span><span class="s4">MapPin</span><span class="s3"> className=</span><span class="s5">"w-3 h-3 text-cyan-400"</span><span class="s3"> /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                  </span>{selectedUser.city}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;div<span class="Apple-converted-space"> </span></span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">                </span>className=</span><span class="s3">"w-10 h-10 rounded-full flex items-center justify-center border-2"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>style={{ borderColor: </span><span class="s4">COLORS</span><span class="s3">[selectedUser.techStack] }}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div<span class="Apple-converted-space"> </span></span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">                  </span>className=</span><span class="s3">"w-3 h-3 rounded-full animate-pulse"</span><span class="s6"><span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                  </span>style={{ backgroundColor: </span><span class="s4">COLORS</span><span class="s3">[selectedUser.techStack] }}<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>/&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{selectedUser.artifact &amp;&amp; (</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;div className=</span><span class="s5">"mb-6"</span><span class="s3">&gt;&lt;</span><span class="s4">ArtifactCard</span><span class="s3"> artifact={selectedUser.artifact} techStack={selectedUser.techStack} onClose={() =&gt; {}} /&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>)}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;button<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>onClick={() =&gt; setSelectedUser(</span><span class="s2">null</span><span class="s3">)}</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">              </span>className=</span><span class="s3">"mt-4 w-full text-center text-[10px] font-orbitron text-slate-500 hover:text-white transition-colors"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span></span><span class="s4">CLOSE</span><span class="s3"> </span><span class="s4">TERMINAL</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>&lt;/</span><span class="s4">GlassPanel</span><span class="s3">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>)}</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>{selectedBeacon &amp;&amp; (</span></p>
+<p class="p4"><span class="s6"><span class="Apple-converted-space">        </span>&lt;</span><span class="s3">BeaconDetail</span><span class="s6"><span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>beacon={selectedBeacon}<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>userName={users.find(u =&gt; u.id === selectedBeacon.userId)?.username || </span><span class="s5">'Unknown Voyager'</span><span class="s3">}<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>onClose={() =&gt; setSelectedBeacon(</span><span class="s2">null</span><span class="s3">)}<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>onSpark={() =&gt; {</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">            </span>alert(</span><span class="s3">'Spark Sent! The voyager will be notified of your resonance.'</span><span class="s6">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>setSelectedBeacon(</span><span class="s2">null</span><span class="s3">);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>}}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>/&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>)}</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p5"><span class="s6"><span class="Apple-converted-space">      </span>{</span><span class="s3">/* Explorer Stats */</span><span class="s6">}</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">      </span>&lt;div className=</span><span class="s3">"absolute top-8 right-8 z-10 flex gap-4 pointer-events-none"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>{!selectedUser &amp;&amp; !selectedBeacon &amp;&amp; (</span></p>
+<p class="p3"><span class="s6"><span class="Apple-converted-space">          </span>&lt;</span><span class="s4">GlassPanel</span><span class="s6"> className=</span><span class="s3">"py-2 px-4 flex items-center gap-4 border-white/5"</span><span class="s6">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s5">"flex items-center gap-2"</span><span class="s3">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;</span><span class="s4">Users</span><span class="s3"> className=</span><span class="s5">"w-4 h-4 text-cyan-400"</span><span class="s3"> /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;span className=</span><span class="s5">"text-[10px] font-orbitron"</span><span class="s3">&gt;{users.length} </span><span class="s4">NODES</span><span class="s3">&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s5">"w-px h-4 bg-white/10"</span><span class="s3"> /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div className=</span><span class="s5">"flex items-center gap-2"</span><span class="s3">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;</span><span class="s4">Signal</span><span class="s3"> className=</span><span class="s5">"w-4 h-4 text-magenta-400"</span><span class="s3"> /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">              </span>&lt;span className=</span><span class="s5">"text-[10px] font-orbitron"</span><span class="s3">&gt;{beacons.length} </span><span class="s4">SIGNALS</span><span class="s3">&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">          </span>&lt;/</span><span class="s4">GlassPanel</span><span class="s3">&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>)}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">  </span>);</span></p>
+<p class="p2"><span class="s3">};</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+<p class="p6"><span class="s3">export</span><span class="s6"> </span><span class="s3">default</span><span class="s6"> </span><span class="s4">App</span><span class="s6">;</span></p>
+<p class="p1"><span class="s1"></span><br></p>
+</body>
+</html>
